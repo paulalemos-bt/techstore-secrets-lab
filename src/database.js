@@ -1,9 +1,13 @@
-const connection= {
-    host: database.host,
-    port: database.port,
-    database: database.database,
-    username: "root",
-    password: database.password
+const config = require("./config");
+const dbConfig = cofig.getDatabaseConfig();
+
+
+const connection = {
+    host: dbConfig.host,
+    port: dbConfig.port,
+    database: dbConfig.database,
+    username: dbConfig.username,
+    password: dbConfig.password
 };
 
 function connect() {
