@@ -1,3 +1,9 @@
 node_modules/
 logs/
 dist/
+.env
+.env.*
+!.env.example
+config/credentials.json
+*.pem
+*.key
