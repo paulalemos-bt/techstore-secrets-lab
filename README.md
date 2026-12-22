@@ -360,3 +360,58 @@ Ao final da atividade, o repositório deverá representar uma versão mais segur
 - consideração sobre rotação e revogação de credenciais.
 
 O objetivo final é compreender que **gerenciar segredos não significa apenas esconder uma senha**, mas controlar todo o ciclo de vida das informações sensíveis dentro do ambiente DevOps.
+
+
+
+# TechStore Secrets Lab - Auditoria e Remediação DevSecOps
+
+Este repositório contém a versão auditada e refatorada do projeto **TechStore**, corrigida de acordo com os princípios de segurança em desenvolvimento de software (DevSecOps) e gerenciamento de segredos.
+
+
+
+
+
+---------------------------------------------------------------------------------------------------------------------------------------------------###################################################################################################################################################
+
+RESPOSTA DA ATIVIDADE 
+
+##  Auditoria de Segurança
+
+Foram identificadas e corrigidas **20 vulnerabilidades e falhas de configuração** no projeto original, englobando código-fonte, scripts, versionamento e infraestrutura Docker.
+
+A documentação completa de cada item, com os riscos associados e a justificativa técnica para cada decisão tomada, está disponível no arquivo **[`SECURITY.md`](./SECURITY.md)**.
+
+### Tabela Resumida de Achados
+
+| # | Componente / Arquivo | Descrição da Falha | Correção Aplicada |
+|---|---|---|---|
+| 1 | `config/credentials.json` | Credenciais de banco salvas em texto limpo | Sanitização do arquivo e migração para `.env` |
+| 2 | `config/credentials.json` | Chave de API de pagamentos exposta | Injeção via variável `PAYMENT_API_KEY` |
+| 3 | `config/credentials.json` | Token de API interna armazenado no JSON | Injeção via variável `INTERNAL_API_TOKEN` |
+| 4 | `scripts/backup.js` | Exposição de segredos via `console.log` | Remoção do log com dados sensíveis |
+| 5 | `scripts/backup.js` | Erro de sintaxe (variável não declarada) | Tratamento da variável de ambiente correta |
+| 6 | `src/config.js` | Credenciais do banco *hardcoded* no código | Leitura dinâmica via `process.env` |
+| 7 | `src/database.js` | Conexão com o banco usando usuário `root` | Alteração para o usuário de aplicação `techstore_app` |
+| 8 | `src/database.js` | Sintaxe incorreta na interpolação de string | Correção do operador para `${...}` |
+| 9 | `src/app.js` | Endpoint `/health` expõe host interno do banco | Remoção dos detalhes de rede da resposta |
+| 10 | `src/app.js` | Endpoint `/config-check` expõe dados internos | Sanitização dos retornos da API |
+| 11 | `src/app.js` | Ausência de validação na inicialização | Adição de checagem no arranque da aplicação |
+| 12 | `.env` | Arquivo contendo segredos reais | Sanitização do ambiente local |
+| 13 | `.env` | Versionamento do `.env` no Git | Remoção do arquivo do controle de versão |
+| 14 | `.gitignore` | Omissão da regra para o arquivo `.env` | Adição de bloqueio explícito no `.gitignore` |
+| 15 | `.gitignore` | Omissão de regras para JSONs e chaves | Inclusão de `credentials.json` e `*.key` no bloqueio |
+| 16 | Raiz | Ausência do arquivo `.env.example` | Criação do arquivo de modelo para o time |
+| 17 | `docker-compose.yml` | Senhas do MySQL gravadas em texto puro | Interpolação via variáveis de ambiente |
+| 18 | `docker-compose.yml` | Porta `3306` exposta publicamente no host | Remoção do mapeamento externo da porta |
+| 19 | `docker-compose.yml` | Duplicidade da variável `MYSQL_ROOT_PASSWORD` | Unificação da declaração da variável |
+| 20 | `docker-compose.yml` | Mapeamento de volume raiz amplo (`- .:/app`) | Restrição do escopo de montagem de volumes |
+
+---
+
+##  Como Executar a Aplicação com Segurança
+
+### 1. Configuração do Ambiente
+Crie o arquivo `.env` local a partir do modelo disponibilizado:
+
+```bash
+cp .env.example .env
